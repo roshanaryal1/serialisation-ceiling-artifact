@@ -114,23 +114,43 @@ The 4 GB physical RAM matters for RQ2: it is the first device in this study wher
 the memory ceiling anticipated in the original design could plausibly bind before
 the V8 string-length ceiling does.
 
-**Important distinction for the paper**: the harness drives Playwright's *bundled* browser builds, not the browsers installed on the machine. Cited browser versions must be the Playwright build versions (Chromium 141.0.7390.37, Firefox 142.0.1, WebKit 26.0), because those are what actually executed the code. Playwright's WebKit is also **not** Safari — it is the upstream WebKit engine, and any WebKit result must be described that way rather than as "Safari".
+**Main matrix.** Cite the Playwright builds that drove the main matrix:
+Chromium 141.0.7390.37 (build 1194), Firefox 142.0.1 and WebKit 26.0. The
+WebKit results are for Playwright's upstream WebKit engine.
+
+**Follow-up experiments.** The [remedy experiment](results/processed/serialization_remedy_experiment.json)
+from 2026-10-20 and the [network conditions experiment](results/processed/network_conditions_experiment.json)
+from 2026-10-21 record Chromium 153.0.8010.12 from Playwright's
+`browser.version()`. The remedy record supports the five pre-registered
+predictions. The Section 5.2 input `results/processed/serialization_experiment.json`,
+`results/ceiling_probe*.json` and `results/string_limit_probe.json` lack browser
+build metadata.
+
+**Fresh install.** The pinned Playwright 1.64.1 downloads Chromium
+156.0.8078.4. Use the recorded versions above when identifying the original
+measurement environments.
 
 ## Research-side dependency pinning
 
-- Python (Phase 4 baseline): `research/requirements.txt` (loose bounds) + `research/requirements.lock.txt` (exact, via `pip freeze`), installed into `research/.venv` (gitignored, not committed — lockfile is the citable record). Installed 2026-08-10.
+- Python (Phase 4 baseline): `research/requirements.txt` records loose
+  bounds and `research/requirements.lock.txt` records exact versions.
   - Key exact versions: `sentence-transformers==3.4.1`, `torch==2.13.0`, `transformers==4.57.6`, `numpy==1.26.4`, `scikit-learn==1.9.0`, `rank-bm25==0.2.2`, `scipy==1.17.1`.
-  - These are the versions the published baseline was built with, and they stay
-    reproducible from tag `v1.0.0`. In PR #6 (2026-11-28) the lock moved to
-    `sentence-transformers==5.6.0` and `transformers==5.10.4` (security advisories);
-    torch, tokenizers, numpy, scikit-learn, rank-bm25 and scipy are unchanged.
-    Checked then, old lock against new on Python 3.11: `all-MiniLM-L6-v2`
-    embeddings of the 250 queries and of the regenerated `corpus_1000.jsonl`
-    (hash as above) are bit-identical (max abs difference 0.0), the top-50 lists
-    match `baseline/dense_top50_corpus_1000.json`, and token ids match on the
-    queries and on the 100-document parity sample. The 10,000 and 100,000
-    baselines were not re-run.
-  - Python (venv): whatever `python3 -m venv` resolved to on this machine — `NOT MEASURED` exact patch version, record via `research/.venv/bin/python3 --version` before Phase 4 baseline runs.
+  - Tag `v1.0.0` preserves the published baseline pins. All three
+    `baseline/baseline_meta_corpus_*.json` files record Python 3.14.4 via
+    `platform.python_version()`. NumPy 1.26.4 publishes CPython wheels for
+    3.9 through 3.12. The original installation procedure is unknown, so
+    reproducing the published baseline environment from the tag remains
+    unverified.
+  - In PR #6 (2026-11-28) the lock moved to
+    `sentence-transformers==5.6.0` and `transformers==5.10.4` to address
+    security advisories. Both locks pin the same versions of torch,
+    tokenizers, numpy, scikit-learn, rank-bm25 and scipy.
+    The old and new locks were compared on macOS arm64 with Python 3.11.
+    `all-MiniLM-L6-v2` embeddings of the 250 queries and the regenerated
+    `corpus_1000.jsonl` are bit-identical (maximum absolute difference 0.0).
+    The top-50 lists match `baseline/dense_top50_corpus_1000.json`, and
+    token IDs match on the queries and the 100-document parity sample.
+    The comparison covered the 1,000-document baseline on Python 3.11.
 - ~~JS harness (Phase 5): not yet created~~ — **superseded 2026-08-10**: `research/harness/` is built and its unattended-run gate is met. Dependencies are the repo's own `node_modules` (`@xenova/transformers` 2.17.2, `onnxruntime-web` 1.14.0, both pinned in the root `package-lock.json`) plus Playwright, driving Chromium 141.0.7390.37 (Playwright build v1194). See `harness/PHASE5_STATUS.md`.
 
 ## Amendments to the measurement protocol (recorded 2026-08-10, before any measurement taken)

@@ -59,28 +59,43 @@ python3 research/analysis/serialization_total_ci.py      # Section 5.2 medians a
 python3 research/analysis/serialization_remedy_summary.py # the five pre-registered predictions
 ```
 
-Full re-measurement needs the browser harness:
+The harness requires Node.js 20.9 or later. Use Python 3.11 for the locked
+install, which was verified on macOS arm64. The lock's NumPy 1.26.4 has no
+wheels for Python 3.13 or newer. The published baseline metadata records
+Python 3.14.4. See `research/PROVENANCE.md` for details.
+
+If you already have a `research/.venv`, move it aside before creating a
+fresh one. Installing the new lock into an existing venv leaves behind
+packages removed from the lock, including `requests` and `urllib3`.
+
+Install the harness dependencies and regenerate the tables and figures:
 
 ```sh
-npm install                                  # transformers.js and Playwright, pinned
-python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.lock.txt
-research/.venv/bin/pip install "matplotlib>=3.8,<4.0" "pillow>=13.0.0"   # figures only; not in the lockfile
+npm ci
+python3.11 -m venv research/.venv
+research/.venv/bin/python -m pip install -r research/requirements.lock.txt \
+  "matplotlib>=3.8,<4.0" "pillow>=13.0.0"
 bash research/analysis/run_all.sh            # regenerate the results tables and figures
 research/.venv/bin/python3 research/analysis/make_design_figure.py   # the study-design figure
 ```
 
-The lock needs Python 3.11 or newer. Matplotlib needs Pillow, which the lock
-no longer includes; `pillow>=13.0.0` is the patched release, and naming it
-also upgrades an existing figure environment. The PDF figures embed a
-creation timestamp; set `SOURCE_DATE_EPOCH` to make them byte-reproducible.
+The PDF comparison used the `v1.0.0` and current Python locks in separate
+environments. Install `matplotlib==3.11.2` and `pillow==13.0.0` after
+installing each lock so the tag's older Pillow pin is upgraded. Run both
+figure scripts from the same checkout with the same `SOURCE_DATE_EPOCH`.
+The two reruns produced byte-identical PDFs in that rendering environment.
+The committed PDFs identify Matplotlib 3.11.1 and record their original
+creation timestamps.
 
 Large artifacts (corpora, vectors, model mirror) are not committed; regenerate
 them as described in `research/harness/RUNBOOK.md` and check them against
 `research/PROVENANCE.md`. The main matrix was measured on an Apple M2 MacBook
 Air (8 GB) with Playwright's Chromium 141, Firefox 142 and WebKit 26 builds
-(exact versions in `research/PROVENANCE.md`). The pinned Playwright 1.64.1
-downloads newer builds (Chromium 156), so a fresh install does not recreate
-the measured browsers.
+(exact versions in `research/PROVENANCE.md`). The later remedy and
+network-conditions experiments record Chromium 153.0.8010.12 in their files
+under `research/results/processed/`. The pinned Playwright 1.64.1 downloads
+newer builds (Chromium 156), so a fresh install does not recreate the measured
+browsers.
 
 ## Layout
 

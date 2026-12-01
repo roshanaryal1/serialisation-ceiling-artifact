@@ -20,7 +20,7 @@ PY="$RESEARCH/.venv/bin/python3"
 
 if [ ! -x "$PY" ]; then
   echo "No venv at $PY"
-  echo "Create it with:  python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.txt"
+  echo "Follow the Python 3.11 setup under Reproduce in README.md."
   exit 1
 fi
 
