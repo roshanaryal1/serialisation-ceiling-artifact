@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -11,7 +12,10 @@ if (!assetDir || !['browser', 'serve'].includes(mode)) {
 }
 const assets = resolve(assetDir);
 const model = '/models/Xenova/all-MiniLM-L6-v2';
-const queries = (await readFile(new URL('../../queries/queries.jsonl', import.meta.url), 'utf8'))
+const querySha256 = '572915768dc59460edbc93fcdf6872714c1ec8d1694e4912bc7e089bc39290f7';
+const queryFile = await readFile(new URL('../../queries/queries.jsonl', import.meta.url));
+assert.equal(createHash('sha256').update(queryFile).digest('hex'), querySha256, 'Query file SHA-256 mismatch');
+const queries = queryFile.toString('utf8')
   .trim().split('\n').slice(0, 10).map(line => JSON.parse(line).text);
 assert.equal(queries.length, 10);
 
@@ -72,8 +76,9 @@ if (mode === 'serve') {
         const result = await page.evaluate(() => window.measureReplay());
         assert.equal(result.crossOriginIsolated, false);
         assert.deepEqual(result.wasm, ['ort-wasm-simd.wasm']);
-        expectedOutput ??= result.outputSha256;
-        assert.equal(result.outputSha256, expectedOutput, 'Final embedding differs between Firefox builds');
+        assert.equal(result.embeddingSha256?.length, queries.length, 'Expected one embedding digest per query');
+        expectedOutput ??= result.embeddingSha256;
+        assert.deepEqual(result.embeddingSha256, expectedOutput, 'Query embeddings differ between Firefox builds');
         console.log(JSON.stringify({revision, version, ...result}));
       } finally {
         await browser.close();

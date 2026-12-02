@@ -2,6 +2,11 @@ const [mode, queryFile] = scriptArgs;
 if (!['detached', 'legacy', 'patched', 'baseline'].includes(mode) || !queryFile) {
   throw new Error('Pass a debugger mode and the path to research/queries/queries.jsonl');
 }
+const querySha256 = '572915768dc59460edbc93fcdf6872714c1ec8d1694e4912bc7e089bc39290f7';
+const quotedQueryFile = "'" + queryFile.replaceAll("'", "'\\''") + "'";
+if (os.system(`test "$(shasum -a 256 < ${quotedQueryFile})" = '${querySha256}  -'`) !== 0) {
+  throw new Error('Query file SHA-256 mismatch: ' + queryFile);
+}
 const content = newGlobal({newCompartment: true});
 const observer = new Debugger();
 if (mode === 'legacy' || mode === 'patched') {
@@ -10,7 +15,7 @@ if (mode === 'legacy' || mode === 'patched') {
 }
 
 content.mode = mode;
-content.queryFile = queryFile;
+content.querySource = read(queryFile);
 content.evaluate(`(${runReplay})()`);
 drainJobQueue();
 
@@ -25,7 +30,10 @@ async function runReplay() {
     globalThis.self = globalThis.window = globalThis;
     globalThis.SharedArrayBuffer = undefined;
     globalThis.WebAssembly.instantiateStreaming = undefined;
-    globalThis.console ??= {log: print, warn: print, error: print};
+    globalThis.console ??= {};
+    console.log ??= print;
+    console.warn ??= print;
+    console.error ??= print;
     globalThis.TextDecoder ??= class {
       decode(bytes) {
         return decodeURIComponent(Array.from(bytes, byte => '%' + byte.toString(16).padStart(2, '0')).join(''));
@@ -40,7 +48,7 @@ async function runReplay() {
     load('transformers-shell.js');
 
     const {pipeline, env} = transformers;
-    const queries = read(queryFile).trim().split('\n').slice(0, 10).map(line => JSON.parse(line).text);
+    const queries = querySource.trim().split('\n').slice(0, 10).map(line => JSON.parse(line).text);
     if (queries.length !== 10) throw new Error('Expected ten queries');
     const requestedThreads = 4;
     env.allowRemoteModels = false;

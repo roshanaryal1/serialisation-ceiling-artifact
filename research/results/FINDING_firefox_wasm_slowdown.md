@@ -50,6 +50,9 @@ on Firefox on the same hardware. That is still interactive, but it is an order o
 magnitude, and it is invisible to any study that measures one engine and
 generalises.
 
+> Superseded by the [2026-12-03 addendum](#addendum-2026-12-03). The controlled
+> replay establishes the Playwright debugger as the cause of the embedding gap.
+
 The cause is not established here. Same SIMD binary, same machine, same model
 rules out the cheap explanations, but attributing it to a specific difference in
 WASM compilation, SIMD lowering, or threading would require profiling inside the
@@ -65,6 +68,10 @@ Chromium and Firefox (23,685,093 vs 26,044,171). The model files themselves are
 served same-origin and are counted correctly in all three engines. Any
 cross-engine transfer-bytes comparison must either add the known WASM size back
 for WebKit or exclude the runtime binary from all three.
+
+> Superseded for Firefox embedding latency by the
+> [2026-12-03 addendum](#addendum-2026-12-03). The local-serving suggestion below
+> applies to WebKit's transfer-byte accounting.
 
 This is the same class of problem as the earlier transfer-bytes bug: the model
 files were made same-origin to fix it, but the ONNX Runtime WASM binary still

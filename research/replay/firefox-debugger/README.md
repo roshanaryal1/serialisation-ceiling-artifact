@@ -5,8 +5,8 @@ See the [2026-12-03 finding addendum](../../results/FINDING_firefox_wasm_slowdow
 for the measured results. The reference machine was an Apple M2 MacBook Air
 running macOS 26.5.1 on AC power with Low Power Mode off. Timings will vary by
 machine. The shell instructions use Mozilla's macOS build. Run the commands
-from the repository root with Node.js 22 or later, Bash, `curl`, `shasum`,
-`tar` and `unzip`.
+from the repository root with Node.js 22, Bash, `curl`, `shasum`, `tar` and
+`unzip`.
 
 ```sh
 set -euo pipefail
@@ -20,8 +20,9 @@ SIMD binary from ONNX Runtime Web 1.14.0, and the model and tokenizer files from
 a [pinned model revision](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9).
 The script contains SHA-256 pins for those files, both Playwright npm archives
 and Mozilla's [SpiderMonkey shell archive](https://archive.mozilla.org/pub/firefox/releases/142.0.1/SHA256SUMS).
-The committed input is the first ten lines of `research/queries/queries.jsonl`,
-whose full-file SHA-256 is `572915768dc59460edbc93fcdf6872714c1ec8d1694e4912bc7e089bc39290f7`.
+The Playwright and SpiderMonkey drivers verify the full-file SHA-256 of
+`research/queries/queries.jsonl` before using its first ten lines. The pinned
+digest is `572915768dc59460edbc93fcdf6872714c1ec8d1694e4912bc7e089bc39290f7`.
 The temporary directory holds all downloads and may be deleted after the replay.
 
 ## Same-version SpiderMonkey control
@@ -58,10 +59,11 @@ the [1.56.1 manifest](https://github.com/microsoft/playwright/blob/v1.56.1/packa
 [1.64.1 manifest](https://github.com/microsoft/playwright/blob/v1.64.1/packages/playwright-core/browsers.json)
 (revision 1555, Firefox 157.0). The driver checks the Firefox revisions and
 versions. Each run reports six warm batch means in `pipelineMs` and `sessionMs`,
-in ms per embedding, plus a SHA-256 of the final embedding. The driver checks
-that the two final embeddings match and that both browser runs load
-`ort-wasm-simd.wasm` with `crossOriginIsolated: false`. The page requests four
-threads.
+in ms per embedding. From the final warm batch the page returns a SHA-256
+digest of all 384 Float32 values for each of the ten embeddings, in query order.
+The driver compares the complete `embeddingSha256` arrays and checks that both
+browser runs load `ort-wasm-simd.wasm` with `crossOriginIsolated: false`. The
+page requests four threads.
 
 ## Stock Firefox 142.0.1 control
 
@@ -72,7 +74,7 @@ page called `measure(queries, 4, true)` from the earlier replay. The published
 capture page calls `measureReplay()` on the bundled replay page, using the
 same ten queries, model, four-thread request and single-thread SIMD binary.
 The new JSON names the thread request `requestedThreads` (the saved runs use
-`reportedThreads`) and adds `outputSha256`. The historical files contain the
+`reportedThreads`) and adds `embeddingSha256`. The historical files contain the
 first three components of the final embedding.
 
 On macOS, use the variables from the setup block above and Python 3.11 or
@@ -114,7 +116,7 @@ page displays the saved JSON. The loop creates a fresh profile each time.
 
 New `result-*.json` files are written under `$stock/results`. Check for
 `webdriver: false`, `crossOriginIsolated: false`, four requested threads,
-`ort-wasm-simd.wasm` and matching `outputSha256` values across the new runs.
+`ort-wasm-simd.wasm` and matching `embeddingSha256` arrays across the new runs.
 Each timing array contains six warm batch means in ms per embedding. The
 recorded stock runs had a median `pipelineMs` of 8.7 ms. See the
 [finding addendum](../../results/FINDING_firefox_wasm_slowdown.md#stock-firefox-14201-control-2026-12-03)

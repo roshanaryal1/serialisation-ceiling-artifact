@@ -41,10 +41,23 @@ fetch 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.14.0/dist/ort-wasm-simd.wa
 install_firefox() {
   local version=$1 digest=$2
   local package_dir="$assets/playwright-core-$version"
+  local staged_dir="$scratch/playwright-core-$version"
   fetch "https://registry.npmjs.org/playwright-core/-/playwright-core-$version.tgz" \
     "$digest" "$scratch/playwright-core-$version.tgz"
-  mkdir -p "$package_dir"
-  tar -xzf "$scratch/playwright-core-$version.tgz" --strip-components=1 -C "$package_dir"
+  mkdir "$staged_dir"
+  tar -xzf "$scratch/playwright-core-$version.tgz" --strip-components=1 -C "$staged_dir"
+  node - "$staged_dir" "$package_dir" <<'JS'
+const { execFileSync } = require('node:child_process');
+const { renameSync } = require('node:fs');
+const [staged, target] = process.argv.slice(2);
+try {
+  renameSync(staged, target);
+} catch (error) {
+  if (!['EEXIST', 'ENOTEMPTY'].includes(error.code)) throw error;
+  // A complete matching package can be reused if another invocation published it first.
+  execFileSync('diff', ['-qr', staged, target], {stdio: 'inherit'});
+}
+JS
   PLAYWRIGHT_BROWSERS_PATH="$assets/browsers/$version" node "$package_dir/cli.js" install firefox
 }
 
@@ -59,6 +72,7 @@ case "$2" in
     unzip -oq "$scratch/jsshell.zip" -d "$assets/jsshell142"
     sed '/^\/\*\{6\}\/ export {/c\
 globalThis.transformers = {pipeline: __webpack_exports__pipeline, env: __webpack_exports__env};
-' "$assets/transformers.js" > "$assets/transformers-shell.js"
+' "$assets/transformers.js" > "$scratch/transformers-shell.js"
+    mv "$scratch/transformers-shell.js" "$assets/transformers-shell.js"
     ;;
 esac
