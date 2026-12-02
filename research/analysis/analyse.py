@@ -13,7 +13,8 @@ Protocol applied here, not at collection time:
   - Verify threads_configured == threads_actual_reported; flag mismatches.
   - Flag runs not on AC power or below 30% battery for exclusion.
   - Refuse to classify cells pass/fail unless --failure-threshold-n is given
-    (that value is a pre-commitment and is still open -- see MEASUREMENT_PLAN.md).
+    (the committed labels used 2; see MEASUREMENT_PLAN.md ADDENDUM 3).
+  - Leave out cells with fewer than MIN_MEASURED_REPEATS measured repeats.
 
 Usage:
   python3 analyse.py
@@ -30,6 +31,20 @@ import numpy as np
 
 RAW_DIR = Path(__file__).parent.parent / "results" / "raw"
 OUT_DIR = Path(__file__).parent.parent / "results" / "processed"
+
+# A cell needs at least two measured repeats: with one, there is no spread,
+# no p95 and no coefficient of variation, so it cannot be reported beside
+# cells measured under the protocol (MEASUREMENT_PLAN.md, ADDENDUM 3).
+MIN_MEASURED_REPEATS = 2
+
+
+def cell_key(run):
+    c = run["cell"]
+    # `browser` was added to the raw schema partway through data collection.
+    # Runs written before that were all Chromium (it was the only engine
+    # wired up), so defaulting is a statement of fact here, not a guess.
+    return (run.get("browser", "chromium"), c.get("mode"), c["corpus_size"],
+            c["threads"], c["cache_state"])
 
 
 def pct(values, p):
@@ -78,10 +93,17 @@ def main():
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    # ---- group runs by cell; set aside cells with too few measured repeats ----
+    cells = defaultdict(list)
+    for run in runs:
+        cells[cell_key(run)].append(run)
+    too_few = {key for key, cell_runs in cells.items()
+               if 0 < sum(not r.get("is_warmup") for r in cell_runs) < MIN_MEASURED_REPEATS}
+
     # ---- per-query rows (query latency is measured per query, not per run) ----
     query_rows = []
     for run in runs:
-        if run.get("is_warmup"):
+        if run.get("is_warmup") or cell_key(run) in too_few:
             continue
         cell = run["cell"]
         for q in run["query_results"]:
@@ -103,16 +125,6 @@ def main():
         w.writerows(query_rows)
 
     # ---- per-cell aggregation ----
-    cells = defaultdict(list)
-    for run in runs:
-        c = run["cell"]
-        # `browser` was added to the raw schema partway through data collection.
-        # Runs written before that were all Chromium (it was the only engine
-        # wired up), so defaulting is a statement of fact here, not a guess.
-        browser = run.get("browser", "chromium")
-        key = (browser, c.get("mode"), c["corpus_size"], c["threads"], c["cache_state"])
-        cells[key].append(run)
-
     warnings = []
     rows = []
     for key, cell_runs in sorted(cells.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]), kv[0][2])):
@@ -121,6 +133,11 @@ def main():
         n_warmup = len(cell_runs) - len(measured)
         if not measured:
             warnings.append(f"{key}: only warmup runs present, no measured repeats")
+            continue
+        if key in too_few:
+            warnings.append(
+                f"{key}: {len(measured)} measured repeat(s), fewer than "
+                f"{MIN_MEASURED_REPEATS}; left out of cells.csv and queries.csv")
             continue
 
         # protocol integrity checks

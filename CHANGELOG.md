@@ -2,12 +2,14 @@
 
 ## Unreleased
 
-- Regenerated the processed results so they match `results/raw/`. The
-  committed `cells.csv` and `queries.csv` were missing the Chromium shipped
-  5,000-document cold cell (1 cell, 10 query rows) that the raw runs already
-  contained, so re-running `run_all.sh` changed them and figures 1, 2 and 4.
-  The other 14 cells are unchanged when re-run with N = 2. The README
-  now passes `FAILURE_THRESHOLD_N=2`, the threshold the committed table used.
+- Re-running `run_all.sh` now reproduces the committed `cells.csv` and
+  `queries.csv` byte for byte. `results/raw/` also holds a Chromium shipped
+  5,000-document cold cell with a single measured repeat, which the committed
+  tables leave out; `analyse.py` now leaves out cells with fewer than 2
+  measured repeats and logs them. The README passes `FAILURE_THRESHOLD_N=2`,
+  the value the committed labels used. MEASUREMENT_PLAN.md ADDENDUM 3 records
+  both, and shows that no committed label depends on N. No committed number,
+  table or figure changes.
 - Updated security-sensitive dependency pins. Python lock:
   sentence-transformers 3.4.1 to 5.6.0, transformers 4.57.6 to 5.10.4,
   huggingface-hub 0.36.2 to 1.33.0, certifi to 2026.11.20, filelock to

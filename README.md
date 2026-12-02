@@ -80,8 +80,10 @@ research/.venv/bin/python3 research/analysis/make_design_figure.py   # the study
 ```
 
 The committed `cells.csv` was classified with the desktop failure threshold
-N = 2, as in `research/harness/_final_warm_run.sh`. Without
-`FAILURE_THRESHOLD_N`, cells stay unclassified.
+N = 2, as in `research/harness/_final_warm_run.sh`; no committed label depends
+on N (see `research/MEASUREMENT_PLAN.md`, ADDENDUM 3). Without
+`FAILURE_THRESHOLD_N`, cells stay unclassified. Cells with fewer than 2
+measured repeats are left out and logged.
 
 The PDF comparison used the `v1.0.0` and current Python locks in separate
 environments. Install `matplotlib==3.11.2` and `pillow==13.0.0` after
