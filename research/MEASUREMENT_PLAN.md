@@ -165,3 +165,39 @@ scoped to a short paper/poster covering the **desktop tier only** (MacBook Air
 M2, Chrome/Firefox/WebKit). The Android tier (device spec still `TBC`) and the
 iOS tier become stated future work rather than silently-missing cells. This is a
 scope reduction, not a change to any metric definition or protocol above.
+
+---
+
+# ADDENDUM 3 (2026-12-02): single-run cells and the failure threshold N
+
+Recorded after publication, to make the committed results reproducible from
+`results/raw/` and to state the provenance of N. No measurement, metric or
+committed number changes.
+
+## Single-run cells
+
+`results/raw/` holds one cell (Chromium, shipped, 5,000 documents, 4 threads,
+cold) with a single measured repeat. One repeat has no spread, no p95 and no
+coefficient of variation, so it cannot be reported beside cells measured under
+this protocol. `analyse.py` now leaves out any cell with fewer than 2 measured
+repeats and logs it. With this rule, `run_all.sh` reproduces the committed
+`cells.csv` and `queries.csv` byte for byte. The raw runs stay in
+`results/raw/`.
+
+## Provenance of N
+
+- The plan above left N open. The value used for the committed labels is
+  N = 2, passed by `research/harness/_final_warm_run.sh`. It first appears in
+  the development repository on 12 August 2026 (commit adf20e4), and was not
+  recorded in this plan at the time.
+- Runs for the committed cold cells and for the Redmi Note 11 10,000-document warm cell
+  were collected before that commit; the desktop warm cells and the Redmi
+  1,000-document warm cell were collected after it (12 to 18 August 2026), per
+  the timestamps in the raw file names.
+- The choice of N does not affect any committed label. Every cell's search p50
+  is at most 1.0 times its 10,000-document baseline (no corpus is larger than
+  the baseline), so for any N of 1 or more the latency-cliff rule flags no cell.
+  Every `FAILED` label in `cells.csv` comes from the swap rule fixed above
+  ("A swapping cell is a failed cell").
+- The latency-cliff rule therefore was not exercised by this data set; it
+  becomes binding only for corpora larger than 10,000 documents.

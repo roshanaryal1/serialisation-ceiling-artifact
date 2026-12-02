@@ -75,9 +75,15 @@ npm ci
 python3.11 -m venv research/.venv
 research/.venv/bin/python -m pip install -r research/requirements.lock.txt \
   "matplotlib>=3.8,<4.0" "pillow>=13.0.0"
-bash research/analysis/run_all.sh            # regenerate the results tables and figures
+FAILURE_THRESHOLD_N=2 bash research/analysis/run_all.sh   # regenerate the results tables and figures
 research/.venv/bin/python3 research/analysis/make_design_figure.py   # the study-design figure
 ```
+
+The committed `cells.csv` was classified with the desktop failure threshold
+N = 2, as in `research/harness/_final_warm_run.sh`; no committed label depends
+on N (see `research/MEASUREMENT_PLAN.md`, ADDENDUM 3). Without
+`FAILURE_THRESHOLD_N`, cells stay unclassified. Cells with fewer than 2
+measured repeats are left out and logged.
 
 The PDF comparison used the `v1.0.0` and current Python locks in separate
 environments. Install `matplotlib==3.11.2` and `pillow==13.0.0` after
