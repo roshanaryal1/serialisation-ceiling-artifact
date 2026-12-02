@@ -7,7 +7,10 @@
   historical Playwright build. The embedding comparison requested four threads
   and loaded the single-thread SIMD WASM binary in all three browsers. The
   [replay](research/replay/firefox-debugger/README.md) includes the same-version
-  SpiderMonkey control and the old and fixed Playwright Firefox builds.
+  SpiderMonkey control, the old and fixed Playwright Firefox builds, and
+  [three stock Firefox 142.0.1 runs](research/replay/firefox-debugger/stock-firefox-142.0.1/)
+  without browser automation. The stock runs had a median warm pipeline batch
+  mean of 8.7 ms per embedding, within the fixed build's 8.4 to 9.1 ms range.
 - Re-running `run_all.sh` now reproduces the committed `cells.csv` and
   `queries.csv` byte for byte. `results/raw/` also holds a Chromium shipped
   5,000-document cold cell with a single measured repeat, which the committed

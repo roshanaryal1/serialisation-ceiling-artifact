@@ -120,6 +120,19 @@ WebKit 26.0. The WebKit results are for Playwright's upstream WebKit engine.
 The reported Firefox embedding latencies reflect the debugger attached by
 that Playwright build. [Firefox finding addendum](results/FINDING_firefox_wasm_slowdown.md#addendum-2026-12-03).
 
+**Stock Firefox control (2026-12-03).** Three fresh-profile launches of
+Mozilla's Firefox 142.0.1 on the M2 MacBook Air ran the embedding replay with
+Developer Tools closed and no browser automation attached (`navigator.webdriver`
+was `false`). The English macOS disk image SHA-256 was
+`de41866c94d064a20cd787d89203c5f646fe0278da13c44605733ce205680965`.
+It matched Mozilla's release manifest, the app signature verified and
+`CFBundleShortVersionString` was `142.0.1`. The runs requested four threads
+and loaded `ort-wasm-simd.wasm` with `crossOriginIsolated: false`. Their warm
+pipeline batch means had a median of 8.7 ms per embedding, within the fixed
+Playwright build's 8.4 to 9.1 ms range. [Mozilla release checksums](https://archive.mozilla.org/pub/firefox/releases/142.0.1/SHA256SUMS),
+[raw control records](replay/firefox-debugger/stock-firefox-142.0.1/),
+[run instructions](replay/firefox-debugger/README.md#stock-firefox-14201-control).
+
 **Follow-up experiments.** The [remedy experiment](results/processed/serialization_remedy_experiment.json)
 from 2026-10-20 and the [network conditions experiment](results/processed/network_conditions_experiment.json)
 from 2026-10-21 record Chromium 153.0.8010.12 from Playwright's

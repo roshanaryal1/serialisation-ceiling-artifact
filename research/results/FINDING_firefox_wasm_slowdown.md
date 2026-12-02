@@ -125,6 +125,31 @@ per embedding, in run order.
 
 The browser comparison changes both the Firefox version and the Playwright
 patches. The shell replay holds the Firefox version fixed and isolates the
-debugger effect. A run in stock Firefox 142.0.1 with Developer Tools closed
-and no automation attached remains unconfirmed.
-[Replay and stock-browser control instructions](../replay/firefox-debugger/README.md).
+debugger effect. The stock-browser control below also holds the Firefox
+version fixed in the browser.
+
+### Stock Firefox 142.0.1 control (2026-12-03)
+
+Three launches of Mozilla's stock Firefox 142.0.1 on the same M2 MacBook Air
+each used a fresh profile, with Developer Tools closed and no browser
+automation attached. The macOS disk image matched Mozilla's published SHA-256,
+the app signature verified and `CFBundleShortVersionString` was `142.0.1`.
+The page itself started the replay, and `navigator.webdriver` was `false` in
+every launch. [Release checksums](https://archive.mozilla.org/pub/firefox/releases/142.0.1/SHA256SUMS),
+[replay instructions](../replay/firefox-debugger/README.md#stock-firefox-14201-control).
+
+| Stock Firefox run | Six warm pipeline means (ms per embedding) | Six warm session means (ms per embedding) |
+|---|---|---|
+| [1](../replay/firefox-debugger/stock-firefox-142.0.1/run1.json) | 9.9, 9.6, 8.7, 8.4, 8.6, 8.3 | 8.7, 9.6, 8.2, 8.4, 8.2, 8 |
+| [2](../replay/firefox-debugger/stock-firefox-142.0.1/run2.json) | 9.5, 8.6, 8.7, 8.8, 8.4, 9.6 | 8.6, 8.1, 8.3, 8.4, 8.2, 8.9 |
+| [3](../replay/firefox-debugger/stock-firefox-142.0.1/run3.json) | 12, 8.8, 8.6, 8.6, 8.5, 8.7 | 8.6, 8.3, 8.6, 8, 8.3, 8.2 |
+
+All three stock runs requested four threads, reported `crossOriginIsolated:
+false` and loaded the single-thread SIMD binary `ort-wasm-simd.wasm`. The
+three recorded embedding components were identical across runs. The 18 warm
+pipeline batch means ranged from 8.3 to 12 ms per embedding. Their median of
+8.7 ms falls within the fixed Playwright build's 8.4 to 9.1 ms range. The
+same Firefox 142.0.1 version under Playwright revision 1495 took 84.3 to
+86.2 ms. This completes the same-version browser control on the M2 and
+confirms that the published Firefox embedding slowdown reflects the historical
+automation harness.

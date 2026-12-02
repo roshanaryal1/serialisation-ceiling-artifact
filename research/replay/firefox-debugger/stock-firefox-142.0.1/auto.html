@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Stock Firefox WASM replay</title>
+<pre aria-live="polite">Loading replay</pre>
+<iframe src="/index.html" title="Firefox WASM replay" hidden></iframe>
+<script type="module">
+const status = document.querySelector('pre');
+const frame = document.querySelector('iframe');
+
+window.addEventListener('load', async () => {
+  status.textContent = 'Running replay';
+  try {
+    const results = await frame.contentWindow.measureReplay();
+    const body = {
+      ua: navigator.userAgent,
+      coi: crossOriginIsolated,
+      webdriver: navigator.webdriver,
+      results,
+    };
+    const json = JSON.stringify(body, null, 2);
+    const response = await fetch('/result', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: json,
+    });
+    if (!response.ok) throw new Error(`Could not save replay (HTTP ${response.status})`);
+    status.textContent = json;
+  } catch (error) {
+    status.textContent = String(error);
+  }
+}, {once: true});
+</script>

@@ -65,14 +65,57 @@ threads.
 
 ## Stock Firefox 142.0.1 control
 
+The [stock run folder](stock-firefox-142.0.1/) contains the three raw JSON
+records from 2026-12-03, plus [`auto.html`](stock-firefox-142.0.1/auto.html)
+and [`collect.py`](stock-firefox-142.0.1/collect.py) for reruns. The recorded
+page called `measure(queries, 4, true)` from the earlier replay. The published
+capture page calls `measureReplay()` on the bundled replay page, using the
+same ten queries, model, four-thread request and single-thread SIMD binary.
+The new JSON names the thread request `requestedThreads` (the saved runs use
+`reportedThreads`) and adds `outputSha256`. The historical files contain the
+first three components of the final embedding.
+
+On macOS, use the variables from the setup block above and Python 3.11 or
+later. Prepare the assets and verify the [English macOS disk image](https://archive.mozilla.org/pub/firefox/releases/142.0.1/mac/en-US/Firefox%20142.0.1.dmg)
+against [Mozilla's release manifest](https://archive.mozilla.org/pub/firefox/releases/142.0.1/SHA256SUMS).
+
 ```sh
 bash "$replay/prepare.sh" "$assets" assets
-caffeinate -i node "$replay/replay.mjs" "$assets" serve
+stock="$(mktemp -d)"
+dmg="$stock/Firefox 142.0.1.dmg"
+app="$stock/Firefox.app"
+curl -fsSL 'https://archive.mozilla.org/pub/firefox/releases/142.0.1/mac/en-US/Firefox%20142.0.1.dmg' -o "$dmg"
+printf '%s  %s\n' de41866c94d064a20cd787d89203c5f646fe0278da13c44605733ce205680965 "$dmg" | shasum -a 256 -c -
+mkdir "$stock/mount"
+hdiutil attach -readonly -nobrowse -mountpoint "$stock/mount" "$dmg"
+ditto "$stock/mount/Firefox.app" "$app"
+hdiutil detach "$stock/mount"
+codesign --verify --deep --strict "$app"
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = 142.0.1
 ```
 
-Download the [English macOS release of Firefox 142.0.1](https://archive.mozilla.org/pub/firefox/releases/142.0.1/mac/en-US/Firefox%20142.0.1.dmg)
-(SHA-256 `de41866c94d064a20cd787d89203c5f646fe0278da13c44605733ce205680965`).
-Use an isolated profile and confirm the browser version. Open the loopback URL
-printed by the server and select **Run replay** with Developer Tools closed
-and no automation attached. Save the version and JSON output alongside the
-automated results. The stock-browser result remains open.
+Stop any other replay server on port 8765, then start the collector. For each
+launch, keep Developer Tools closed and quit Firefox with Command-Q after the
+page displays the saved JSON. The loop creates a fresh profile each time.
+
+```sh
+(
+  python3 "$replay/stock-firefox-142.0.1/collect.py" "$assets" "$stock/results" &
+  collector=$!
+  trap 'kill "$collector"' EXIT
+  url='http://127.0.0.1:8765/auto.html'
+  curl -fsS --retry 5 --retry-connrefused "$url" -o /dev/null
+  for run in 1 2 3; do
+    profile="$(mktemp -d "$stock/profile.XXXXXX")"
+    caffeinate -i "$app/Contents/MacOS/firefox" -profile "$profile" "$url"
+  done
+)
+```
+
+New `result-*.json` files are written under `$stock/results`. Check for
+`webdriver: false`, `crossOriginIsolated: false`, four requested threads,
+`ort-wasm-simd.wasm` and matching `outputSha256` values across the new runs.
+Each timing array contains six warm batch means in ms per embedding. The
+recorded stock runs had a median `pipelineMs` of 8.7 ms. See the
+[finding addendum](../../results/FINDING_firefox_wasm_slowdown.md#stock-firefox-14201-control-2026-12-03)
+for the individual values and the Playwright comparison.
