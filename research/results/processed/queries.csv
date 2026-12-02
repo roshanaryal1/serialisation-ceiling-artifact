@@ -419,6 +419,16 @@ chromium,shipped,1000,4,warm,9,aerial equipment available in Panmure,6.599999904
 chromium,shipped,1000,4,warm,9,need to get up high for a bit,6.900000095367432,1.7000000476837158
 chromium,shipped,1000,4,warm,9,"need to get up high for a bit, any ideas?",9.299999952316284,1.7000000476837158
 chromium,shipped,1000,4,warm,9,"Air Compressor Diesel, 111 CFM",6.5,1.6999998092651367
+chromium,shipped,5000,4,cold,1,"Scissor Lift 26' Electric, 29.0 ft",42.100000001490116,8.599999997764826
+chromium,shipped,5000,4,cold,1,Scissor Lift 16.6 ft,8.100000001490116,8.699999999254942
+chromium,shipped,5000,4,cold,1,Cherry Picker 49.2 ft,7.600000001490116,9
+chromium,shipped,5000,4,cold,1,way to safely get a worker up high indoors or outdoors,9.599999997764826,9
+chromium,shipped,5000,4,cold,1,need way to safely get a worker up high indoors or outdoors,11.800000000745058,5.600000001490116
+chromium,shipped,5000,4,cold,1,aerial equipment under $432 a day,7.299999997019768,3
+chromium,shipped,5000,4,cold,1,aerial equipment available in Panmure,6.700000002980232,3
+chromium,shipped,5000,4,cold,1,need to get up high for a bit,7.099999997764826,3
+chromium,shipped,5000,4,cold,1,"need to get up high for a bit, any ideas?",9.300000000745058,3.100000001490116
+chromium,shipped,5000,4,cold,1,"Air Compressor Diesel, 111 CFM",6.599999997764826,3
 firefox,shipped,10000,4,warm,10,"Scissor Lift 26' Electric, 29.0 ft",106,7
 firefox,shipped,10000,4,warm,10,Scissor Lift 16.6 ft,79,6
 firefox,shipped,10000,4,warm,10,Cherry Picker 49.2 ft,72,6
