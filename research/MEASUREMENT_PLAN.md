@@ -188,8 +188,9 @@ repeats and logs it. With this rule, `run_all.sh` reproduces the committed
 
 - The plan above left N open. The value used for the committed labels is
   N = 2, passed by `research/harness/_final_warm_run.sh`. It first appears in
-  the development repository on 12 August 2026 (commit adf20e4), and was not
-  recorded in this plan at the time.
+  the development history on 12 August 2026 (commit 1e6438c of the
+  serialisation-ceiling development repository, adf20e4 in the earlier rentmate
+  history), and was not recorded in this plan at the time.
 - Runs for the committed cold cells and for the Redmi Note 11 10,000-document warm cell
   were collected before that commit; the desktop warm cells and the Redmi
   1,000-document warm cell were collected after it (12 to 18 August 2026), per
