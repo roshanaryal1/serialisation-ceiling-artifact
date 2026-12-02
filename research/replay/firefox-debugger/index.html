@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Firefox WASM replay</title>
+<button type="button" disabled>Run replay</button>
+<pre aria-live="polite">Loading replay</pre>
+<script type="module">
+import { pipeline, env } from '/transformers.js';
+
+window.measureReplay = async () => {
+  const response = await fetch('/queries.json');
+  if (!response.ok) throw new Error('Could not load replay queries');
+  const queries = await response.json();
+  const requestedThreads = 4;
+  env.allowRemoteModels = false;
+  env.localModelPath = '/models/';
+  env.backends.onnx.wasm.wasmPaths = '/';
+  env.backends.onnx.wasm.numThreads = requestedThreads;
+  env.backends.onnx.wasm.simd = true;
+  const extractor = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', {quantized: true});
+  const options = {pooling: 'mean', normalize: true};
+  const inputs = queries.map(query => extractor.tokenizer(query, {padding: true, truncation: true}));
+  const session = extractor.model.session;
+  const pipelineMs = [];
+  const sessionMs = [];
+  const embeddings = [];
+  for (let repeat = 0; repeat <= 6; repeat++) {
+    if (repeat > 0) {
+      const start = performance.now();
+      for (const [index, query] of queries.entries()) {
+        embeddings[index] = (await extractor(query, options)).data;
+      }
+      pipelineMs.push((performance.now() - start) / queries.length);
+    }
+    const start = performance.now();
+    for (const input of inputs) await session.run(input);
+    if (repeat > 0) sessionMs.push((performance.now() - start) / inputs.length);
+  }
+  const embeddingSha256 = await Promise.all(embeddings.map(async (embedding, index) => {
+    if (embedding.length !== 384 || !embedding.every(Number.isFinite)) {
+      throw new Error(`Invalid embedding for query ${index + 1}`);
+    }
+    const digest = await crypto.subtle.digest('SHA-256', embedding);
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  }));
+  return {
+    crossOriginIsolated,
+    userAgent: navigator.userAgent,
+    requestedThreads,
+    wasm: [...new Set(performance.getEntriesByType('resource')
+      .map(entry => new URL(entry.name).pathname.split('/').at(-1))
+      .filter(name => name.endsWith('.wasm')))],
+    pipelineMs,
+    sessionMs,
+    output: Array.from(embeddings.at(-1).slice(0, 3)),
+    embeddingSha256,
+  };
+};
+
+const button = document.querySelector('button');
+const status = document.querySelector('pre');
+button.disabled = false;
+status.textContent = 'Run with Firefox Developer Tools closed';
+button.addEventListener('click', async () => {
+  button.disabled = true;
+  status.textContent = 'Running';
+  try {
+    status.textContent = JSON.stringify(await window.measureReplay(), null, 2);
+  } catch (error) {
+    status.textContent = String(error);
+  }
+}, {once: true});
+</script>

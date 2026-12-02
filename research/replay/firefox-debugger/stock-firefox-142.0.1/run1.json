@@ -1,0 +1,35 @@
+{
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:142.0) Gecko/20100101 Firefox/142.0",
+    "coi": false,
+    "webdriver": false,
+    "results": {
+        "crossOriginIsolated": false,
+        "sharedArrayBuffer": "undefined",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:142.0) Gecko/20100101 Firefox/142.0",
+        "reportedThreads": 4,
+        "wasm": [
+            "ort-wasm-simd.wasm"
+        ],
+        "pipelineMs": [
+            9.9,
+            9.6,
+            8.7,
+            8.4,
+            8.6,
+            8.3
+        ],
+        "sessionMs": [
+            8.7,
+            9.6,
+            8.2,
+            8.4,
+            8.2,
+            8
+        ],
+        "output": [
+            -0.14012229442596436,
+            0.023207997903227806,
+            -0.14386571943759918
+        ]
+    }
+}
