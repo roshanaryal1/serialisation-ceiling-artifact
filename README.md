@@ -40,6 +40,10 @@ each research question is answered.*
 | Remedy arms at 100,000 documents | monolithic JSON 0/20; sharded JSON 20/20; binary 20/20 | `research/analysis/serialization_remedy_summary.py` |
 | Firefox / WebKit, 110,000-document probe | both parse it, as their higher limits predict | `research/results/ceiling_probe_{firefox,webkit}.json` |
 
+The published Firefox embedding slowdown reflects the debugger attached by the
+historical Playwright build. See the [2026-12-03 finding addendum](research/results/FINDING_firefox_wasm_slowdown.md#addendum-2026-12-03)
+and the [replay instructions](research/replay/firefox-debugger/README.md).
+
 ![Cold start decomposition](research/results/figures/fig2_cold_start_decomposition.png)
 
 *Figure 2 of the paper: Chromium cold start by component on a 1.6 Mbps throttled

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added a [2026-12-03 correction](research/results/FINDING_firefox_wasm_slowdown.md#addendum-2026-12-03)
+  tracing the published Firefox embedding slowdown to the debugger in the
+  historical Playwright build. The embedding comparison requested four threads
+  and loaded the single-thread SIMD WASM binary in all three browsers. The
+  [replay](research/replay/firefox-debugger/README.md) includes the same-version
+  SpiderMonkey control and the old and fixed Playwright Firefox builds.
 - Re-running `run_all.sh` now reproduces the committed `cells.csv` and
   `queries.csv` byte for byte. `results/raw/` also holds a Chromium shipped
   5,000-document cold cell with a single measured repeat, which the committed
