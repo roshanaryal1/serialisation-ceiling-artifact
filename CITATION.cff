@@ -29,7 +29,17 @@ preferred-citation:
       given-names: Roshan
       orcid: "https://orcid.org/0009-0001-4758-4977"
   collection-title: "Proceedings of the 4th International Conference on Smart Sustainable Development (SSD 2026)"
+  collection-type: proceedings
+  conference:
+    name: "4th International Conference on Smart Sustainable Development (SSD 2026)"
+    city: Auckland
+    country: NZ
   publisher:
-    name: "Atlantis Press (Springer Nature)"
+    name: "Atlantis Press"
+  doi: "10.2991/978-94-6239-899-3_3"
+  url: "https://www.atlantis-press.com/proceedings/ssd-26/126030017"
+  isbn: "978-94-6239-899-3"
+  start: 20
+  end: 35
   year: 2026
-  notes: "Accepted and presented 26 November 2026; proceedings not yet published."
+  month: 12

@@ -10,8 +10,8 @@ harness, corpus generator, raw run records, pre-registrations and analysis code.
 
 | | |
 |---|---|
-| Venue | 4th International Conference on Smart Sustainable Development (SSD 2026), Auckland. Accepted and presented 26 November 2026; proceedings to be published by Atlantis Press (Springer Nature) |
-| Status | Presented 26 November 2026; in production for the proceedings (camera-ready submitted 10 November 2026). The manuscript is not included here; cite the proceedings version once published |
+| Venue | Proceedings of the 4th International Conference on Smart Sustainable Development (SSD 2026), Atlantis Press, pp. 20-35. Presented in Auckland on 26 November 2026 |
+| Status | Published 12 December 2026, open access (CC BY-NC 4.0): [doi:10.2991/978-94-6239-899-3_3](https://doi.org/10.2991/978-94-6239-899-3_3) |
 | Release | `v1.0.0` matches the camera-ready |
 
 ## The finding in one paragraph

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The paper is published in the SSD 2026 proceedings (Atlantis Press,
+  12 December 2026, pp. 20-35, doi:10.2991/978-94-6239-899-3_3). README,
+  `CITATION.cff` and `.zenodo.json` now cite the published version.
 - Added a [2026-12-03 correction](research/results/FINDING_firefox_wasm_slowdown.md#addendum-2026-12-03)
   tracing the published Firefox embedding slowdown to the debugger in the
   historical Playwright build. The embedding comparison requested four threads
