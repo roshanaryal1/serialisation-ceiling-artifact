@@ -10,5 +10,13 @@
     }
   ],
   "license": "MIT",
-  "keywords": ["browser-native inference", "semantic retrieval", "edge AI", "WebAssembly", "serialisation"]
+  "keywords": ["browser-native inference", "semantic retrieval", "edge AI", "WebAssembly", "serialisation"],
+  "related_identifiers": [
+    {
+      "identifier": "10.2991/978-94-6239-899-3_3",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-conferencepaper"
+    }
+  ]
 }
